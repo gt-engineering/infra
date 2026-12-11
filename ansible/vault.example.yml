@@ -23,3 +23,8 @@ vault_auth_refresh_token_secret: REPLACE_WITH_REFRESH_TOKEN_SECRET
 vault_auth_external_state_secret: REPLACE_WITH_EXTERNAL_AUTH_STATE_SECRET
 vault_google_client_id: REPLACE_WITH_GOOGLE_CLIENT_ID
 vault_google_client_secret: REPLACE_WITH_GOOGLE_CLIENT_SECRET
+
+# n8n: generate the key with `openssl rand -hex 32` and back it up separately.
+# Losing it makes every credential saved in n8n unreadable.
+vault_n8n_encryption_key: REPLACE_WITH_N8N_ENCRYPTION_KEY
+vault_n8n_postgres_password: REPLACE_WITH_N8N_POSTGRES_PASSWORD

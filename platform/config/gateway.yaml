@@ -51,3 +51,12 @@ spec:
         certificateRefs:
           - {group: "", kind: Secret, name: webhooks-tls}
       allowedRoutes: *allowedRoutes
+    - name: n8n-https
+      protocol: HTTPS
+      port: 8443
+      hostname: n8n.podolog-warsaw.pl
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - {group: "", kind: Secret, name: n8n-tls}
+      allowedRoutes: *allowedRoutes

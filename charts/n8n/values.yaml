@@ -1,0 +1,26 @@
+n8n:
+  # Pinned deliberately: upgrades can run database migrations, so bump the tag
+  # and digest together in a reviewed pull request instead of tracking a tag.
+  image: docker.io/n8nio/n8n:3.5.6@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03
+  timezone: Europe/Warsaw
+  executionsMaxAgeHours: 336
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {cpu: "1", memory: 1Gi}
+persistence:
+  storageClassName: local-path
+  size: 1Gi
+postgres:
+  image: ghcr.io/cloudnative-pg/postgresql:16.10-system-trixie@sha256:26e146bc71ebfc2a3937f729a15161a7fb6cd7c8a0b0007ad60cb53d2371b3fc
+  instances: 1
+  owner: n8n
+  database: n8n
+  storageClassName: local-path
+  storage: 5Gi
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+routing:
+  gatewayName: public
+  gatewayNamespace: gateway-system
+  hostname: n8n.podolog-warsaw.pl

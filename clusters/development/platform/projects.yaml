@@ -27,13 +27,15 @@ metadata:
   name: workloads
   namespace: argocd
 spec:
-  description: Cortex and Podolog workloads
+  description: Cortex, Podolog and n8n workloads
   sourceRepos:
     - git@github.com:gt-engineering/infra.git
   destinations:
     - namespace: cortex
       server: https://kubernetes.default.svc
     - namespace: podolog
+      server: https://kubernetes.default.svc
+    - namespace: n8n
       server: https://kubernetes.default.svc
   namespaceResourceWhitelist:
     - group: '*'

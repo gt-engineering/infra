@@ -12,12 +12,16 @@ argocd_chart_version: 9.5.22
 cortex_postgres_user: cortex
 cortex_postgres_database: cortex_auth
 
+n8n_postgres_user: n8n
+n8n_postgres_database: n8n
+
 managed_path: /etc/cortex-infra
 
 podolog_hostname: podolog-warsaw.pl
 podolog_www_hostname: www.podolog-warsaw.pl
 cortex_hostname: cortex-dev.podolog-warsaw.pl
 webhooks_hostname: webhooks.podolog-warsaw.pl
+n8n_hostname: n8n.podolog-warsaw.pl
 letsencrypt_email: gennadii.tokariev@gmail.com
 
 cortex_runtime_public:

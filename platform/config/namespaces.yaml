@@ -22,4 +22,11 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: n8n
+  labels:
+    gateway-access: public
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: argocd
