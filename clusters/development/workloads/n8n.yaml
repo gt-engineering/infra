@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: n8n
+  namespace: argocd
+spec:
+  project: workloads
+  sources:
+    - repoURL: git@github.com:gt-engineering/infra.git
+      targetRevision: main
+      path: charts/n8n
+      helm:
+        releaseName: n8n
+        valueFiles:
+          - $values/environments/development/n8n/values.yaml
+    - repoURL: git@github.com:gt-engineering/infra.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: n8n
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry:
+      limit: 10
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}
+    syncOptions: [CreateNamespace=true, PruneLast=true]

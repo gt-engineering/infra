@@ -1,0 +1,146 @@
+{{- $url := printf "https://%s/" .Values.routing.hostname -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: n8n-data
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+  labels:
+    app.kubernetes.io/name: n8n
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.persistence.storageClassName | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n
+  labels:
+    app.kubernetes.io/name: n8n
+spec:
+  selector:
+    app.kubernetes.io/name: n8n
+  ports:
+    - {name: http, port: 5678, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n
+  labels:
+    app.kubernetes.io/name: n8n
+spec:
+  # n8n in regular mode is single-instance and its volume is ReadWriteOnce.
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: n8n
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: n8n
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: n8n
+          image: {{ .Values.n8n.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          ports:
+            - {name: http, containerPort: 5678}
+          env:
+            - {name: N8N_HOST, value: {{ .Values.routing.hostname | quote }}}
+            - {name: N8N_PORT, value: "5678"}
+            - {name: N8N_PROTOCOL, value: https}
+            - {name: N8N_EDITOR_BASE_URL, value: {{ $url | quote }}}
+            - {name: N8N_WEBHOOK_URL, value: {{ $url | quote }}}
+            - {name: N8N_PROXY_HOPS, value: "1"}
+            - {name: DB_TYPE, value: postgresdb}
+            - {name: DB_POSTGRESDB_HOST, value: n8n-postgres-rw}
+            - {name: DB_POSTGRESDB_DATABASE, value: {{ .Values.postgres.database | quote }}}
+            - {name: DB_POSTGRESDB_USER, value: {{ .Values.postgres.owner | quote }}}
+            - {name: GENERIC_TIMEZONE, value: {{ .Values.n8n.timezone | quote }}}
+            - {name: TZ, value: {{ .Values.n8n.timezone | quote }}}
+            - {name: N8N_DIAGNOSTICS_ENABLED, value: "false"}
+            - {name: N8N_PERSONALIZATION_ENABLED, value: "false"}
+            - {name: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS, value: "true"}
+            - {name: EXECUTIONS_DATA_PRUNE, value: "true"}
+            - {name: EXECUTIONS_DATA_MAX_AGE, value: {{ .Values.n8n.executionsMaxAgeHours | quote }}}
+          envFrom:
+            # N8N_ENCRYPTION_KEY and DB_POSTGRESDB_PASSWORD, applied by Ansible from Vault.
+            - secretRef:
+                name: n8n-runtime
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.n8n.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /home/node/.n8n}
+            - {name: tmp, mountPath: /tmp}
+            - {name: cache, mountPath: /home/node/.cache}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: n8n-data
+        - name: tmp
+          emptyDir: {sizeLimit: 256Mi}
+        - name: cache
+          emptyDir: {sizeLimit: 256Mi}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: n8n
+spec:
+  parentRefs:
+    - name: {{ .Values.routing.gatewayName }}
+      namespace: {{ .Values.routing.gatewayNamespace }}
+      sectionName: n8n-https
+  hostnames: [{{ .Values.routing.hostname | quote }}]
+  rules:
+    - backendRefs:
+        - {name: n8n, port: 5678}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: n8n-http-redirect
+spec:
+  parentRefs:
+    - name: {{ .Values.routing.gatewayName }}
+      namespace: {{ .Values.routing.gatewayNamespace }}
+      sectionName: http
+  hostnames: [{{ .Values.routing.hostname | quote }}]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect: {scheme: https, statusCode: 301}

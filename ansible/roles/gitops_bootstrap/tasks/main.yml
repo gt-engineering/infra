@@ -81,6 +81,7 @@
     gitops_bootstrap_applications:
       - cortex
       - podolog
+      - n8n
 
 - name: Wait for workload Applications to synchronize
   ansible.builtin.command: >-
@@ -89,6 +90,13 @@
   loop:
     - cortex
     - podolog
+    - n8n
+  changed_when: false
+
+- name: Wait for n8n database readiness
+  ansible.builtin.command: >-
+    kubectl -n n8n wait --for=condition=Ready
+    cluster.postgresql.cnpg.io/n8n-postgres --timeout=10m
   changed_when: false
 
 - name: Wait for application image policy readiness

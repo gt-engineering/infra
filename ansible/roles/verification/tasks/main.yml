@@ -5,6 +5,7 @@
     - {namespace: cortex, resource: deployment/cortex-auth-api}
     - {namespace: cortex, resource: deployment/cortex-web}
     - {namespace: podolog, resource: deployment/podolog-web}
+    - {namespace: n8n, resource: deployment/n8n}
   changed_when: false
 
 - name: Wait for Traefik and the public Gateway
@@ -21,6 +22,7 @@
     - podolog
     - cortex
     - webhooks
+    - n8n
   changed_when: false
 
 - name: Verify Cortex readiness from the host without exposing it publicly
@@ -55,5 +57,6 @@
   loop:
     - "https://{{ podolog_hostname }}"
     - "https://{{ cortex_hostname }}/api/health"
+    - "https://{{ n8n_hostname }}/healthz"
   delegate_to: localhost
   become: false

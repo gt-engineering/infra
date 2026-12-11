@@ -63,6 +63,7 @@ not call Docker.
 | `www.podolog-warsaw.pl` | Redirect to the apex host |
 | `cortex-dev.podolog-warsaw.pl/api/*` | Cortex API |
 | `cortex-dev.podolog-warsaw.pl/*` | Cortex web |
+| `n8n.podolog-warsaw.pl` | n8n workflow automation ([guide](docs/n8n.md)) |
 
 Additional guides: [database operations](docs/database.md),
 [GitHub setup](docs/github.md), [rollback](docs/rollback.md), and the

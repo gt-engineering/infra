@@ -100,6 +100,8 @@
     - "{{ vault_auth_external_state_secret }}"
     - "{{ vault_google_client_id }}"
     - "{{ vault_google_client_secret }}"
+    - "{{ vault_n8n_encryption_key }}"
+    - "{{ vault_n8n_postgres_password }}"
   no_log: true
 
 - name: Enforce minimum secret strength and repository key format
@@ -117,7 +119,9 @@
       - vault_image_updater_github_app_private_key is regex('BEGIN (RSA )?PRIVATE KEY')
       - vault_argocd_github_webhook_secret | length >= 32
       - vault_image_updater_ghcr_webhook_secret | length >= 32
-    fail_msg: Vault values, repository credentials, or the Cortex database configuration are invalid.
+      - vault_n8n_encryption_key | length >= 32
+      - vault_n8n_postgres_password | length >= 16
+    fail_msg: Vault values, repository credentials, or the Cortex and n8n database configuration are invalid.
   no_log: true
 
 - name: Validate the Argo CD bcrypt hash

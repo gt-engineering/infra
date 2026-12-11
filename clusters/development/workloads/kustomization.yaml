@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - cortex.yaml
   - podolog.yaml
+  - n8n.yaml

@@ -5,6 +5,7 @@
     - argocd
     - cortex
     - podolog
+    - n8n
     - gateway-system
     - cnpg-system
   register: kubernetes_secrets_namespace_create
@@ -51,6 +52,36 @@
       stringData:
         username: "{{ cortex_postgres_user }}"
         password: "{{ vault_cortex_postgres_password }}"
+  no_log: true
+
+- name: Build n8n runtime Secret in memory
+  ansible.builtin.set_fact:
+    kubernetes_secrets_n8n_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: n8n-runtime
+        namespace: n8n
+      type: Opaque
+      stringData:
+        N8N_ENCRYPTION_KEY: "{{ vault_n8n_encryption_key }}"
+        DB_POSTGRESDB_PASSWORD: "{{ vault_n8n_postgres_password }}"
+  no_log: true
+
+- name: Build n8n CloudNativePG credentials Secret in memory
+  ansible.builtin.set_fact:
+    kubernetes_secrets_n8n_database_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: n8n-database-credentials
+        namespace: n8n
+        labels:
+          cnpg.io/reload: "true"
+      type: kubernetes.io/basic-auth
+      stringData:
+        username: "{{ n8n_postgres_user }}"
+        password: "{{ vault_n8n_postgres_password }}"
   no_log: true
 
 - name: Build Image Updater GitHub App Secret in memory
@@ -101,6 +132,26 @@
     'configured' in kubernetes_secrets_database_apply.stdout
   no_log: true
 
+- name: Stream n8n runtime Secret directly to Kubernetes
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ kubernetes_secrets_n8n_manifest | to_json }}"
+  register: kubernetes_secrets_n8n_apply
+  changed_when: >-
+    'created' in kubernetes_secrets_n8n_apply.stdout or
+    'configured' in kubernetes_secrets_n8n_apply.stdout
+  no_log: true
+
+- name: Stream n8n CloudNativePG credentials directly to Kubernetes
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ kubernetes_secrets_n8n_database_manifest | to_json }}"
+  register: kubernetes_secrets_n8n_database_apply
+  changed_when: >-
+    'created' in kubernetes_secrets_n8n_database_apply.stdout or
+    'configured' in kubernetes_secrets_n8n_database_apply.stdout
+  no_log: true
+
 - name: Stream Image Updater GitHub App Secret directly to Kubernetes
   ansible.builtin.command: kubectl apply -f -
   args:
@@ -135,3 +186,10 @@
   register: kubernetes_secrets_restart
   changed_when: kubernetes_secrets_restart.rc == 0
   failed_when: kubernetes_secrets_restart.rc not in [0, 1]
+
+- name: Restart existing n8n after secret rotation  # noqa no-handler
+  ansible.builtin.command: kubectl -n n8n rollout restart deployment/n8n
+  when: kubernetes_secrets_n8n_apply.changed
+  register: kubernetes_secrets_n8n_restart
+  changed_when: kubernetes_secrets_n8n_restart.rc == 0
+  failed_when: kubernetes_secrets_n8n_restart.rc not in [0, 1]
