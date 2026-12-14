@@ -1,2 +1,2 @@
 web:
-  image: ghcr.io/gena-tokarev/podolog-web:main@sha256:1f70043711b7ef761eb16eeaa0c032344bb134d666961ef6b2f7fee11558aedd
+  image: ghcr.io/gena-tokarev/podolog-web:main@sha256:12ecb75d25cc28e1cc7152df8c834854f0f36d0ac9a89eb86e2066d87ce58085
