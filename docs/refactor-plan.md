@@ -53,7 +53,7 @@ Secrets private key.
 
 | Step | Status |
 | --- | --- |
-| Merge `fix/pin-k3s-installer`. `main` downloads `get.k3s.io`, whose content changes upstream, so its pinned checksum fails on a fresh install | ☐ |
+| Merge `fix/pin-k3s-installer`. `main` downloads `get.k3s.io`, whose content changes upstream, so its pinned checksum fails on a fresh install | ☑ 2026-12-22 |
 | Merge `refactor/gitops-owned-config`, wait for Argo CD to sync `cortex`, run `make bootstrap` once | ☐ |
 | Merge `refactor/environment-overlays` (no bootstrap needed) | ☐ |
 
