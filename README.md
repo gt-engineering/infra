@@ -91,7 +91,7 @@ sites. To add one, copy those three folders to the new name, change the paths,
 hostnames and server inside them, then run `make bootstrap ENV=<env>`.
 `scripts/validate.sh` checks every environment automatically.
 
-Additional guides: [database operations](docs/database.md),
+Additional guides: [refactor plan](docs/refactor-plan.md), [database operations](docs/database.md),
 [GitHub setup](docs/github.md), [rollback](docs/rollback.md), and the
 [infrastructure learning path](docs/learning/README.md). If the repositories
 have just moved to the organization, follow the
