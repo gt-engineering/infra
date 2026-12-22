@@ -181,7 +181,7 @@ traffic, and why a process can be Running while a Pod is not Ready.
 
 - `platform/config/traefik.yaml`
 - `platform/config/gateway.yaml`
-- `platform/config/certificates.yaml`
+- `platform/config/cluster-issuer.yaml`
 - `charts/cortex/templates/routing.yaml`
 - `charts/podolog/templates/resources.yaml`
 

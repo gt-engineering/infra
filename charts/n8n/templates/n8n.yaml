@@ -1,4 +1,5 @@
-{{- $url := printf "https://%s/" .Values.routing.hostname -}}
+{{- $hostname := required "routing.hostname is required" .Values.routing.hostname -}}
+{{- $url := printf "https://%s/" $hostname -}}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -7,5 +7,6 @@ web:
 routing:
   gatewayName: public
   gatewayNamespace: gateway-system
-  hostname: podolog-warsaw.pl
-  wwwHostname: www.podolog-warsaw.pl
+  # Required; set per environment in environments/<env>/podolog/values.yaml.
+  hostname: ""
+  wwwHostname: ""

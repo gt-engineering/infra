@@ -66,15 +66,14 @@
     that:
       - letsencrypt_email is defined
       - "'REPLACE_WITH' not in letsencrypt_email"
-      - webhooks_hostname == 'webhooks.podolog-warsaw.pl'
       - infra_repository_url == 'git@github.com:gt-engineering/infra.git'
 
 - name: Verify the GitOps certificate issuer uses the inventory email
   ansible.builtin.assert:
     that: >-
       ('email: ' + letsencrypt_email) in
-      lookup('ansible.builtin.file', playbook_dir + '/../../platform/config/certificates.yaml')
-    fail_msg: Set the same non-placeholder Let's Encrypt email in inventory and platform/config/certificates.yaml.
+      lookup('ansible.builtin.file', playbook_dir + '/../../platform/config/cluster-issuer.yaml')
+    fail_msg: Set the same non-placeholder Let's Encrypt email in inventory and platform/config/cluster-issuer.yaml.
   delegate_to: localhost
   become: false
 

@@ -21,7 +21,7 @@ not public; access it through an SSH tunnel at `http://localhost:8080`.
 2. Set the same real `letsencrypt_email` in:
 
    - `ansible/inventories/development/group_vars/all/main.yml`
-   - `platform/config/certificates.yaml`
+   - `platform/config/cluster-issuer.yaml`
 
 3. Create and fill the encrypted development Vault:
 
@@ -64,6 +64,15 @@ not call Docker.
 | `cortex-dev.podolog-warsaw.pl/api/*` | Cortex API |
 | `cortex-dev.podolog-warsaw.pl/*` | Cortex web |
 | `n8n.podolog-warsaw.pl` | n8n workflow automation ([guide](docs/n8n.md)) |
+
+Domains live only in Git, so changing one never needs `make bootstrap`. To
+change or add a hostname, point DNS at the VPS, then edit and commit:
+
+1. `routing.hostname` in `environments/development/<app>/values.yaml`. For
+   Cortex, the Google callback, passkey and origin URLs are derived from it;
+   update the Google OAuth client's allowed URLs to match.
+2. The matching listener `hostname` in `platform/config/gateway.yaml`.
+   cert-manager issues the certificate for it automatically.
 
 Additional guides: [database operations](docs/database.md),
 [GitHub setup](docs/github.md), [rollback](docs/rollback.md), and the

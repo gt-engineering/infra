@@ -80,7 +80,7 @@ the `webhooks.podolog-warsaw.pl` certificate.
 Verify the public plumbing before configuring GitHub:
 
 ```bash
-kubectl -n gateway-system get certificate webhooks
+kubectl -n gateway-system get certificate webhooks-tls
 kubectl -n gateway-system get httproute \
   argocd-github-webhook image-updater-ghcr-webhook
 kubectl -n argocd get service argocd-image-updater

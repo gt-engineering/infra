@@ -4,8 +4,16 @@ metadata:
   name: cortex-config
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
+{{- $hostname := required "routing.hostname is required" .Values.routing.hostname }}
+{{- $origin := printf "https://%s" $hostname }}
+{{- $derived := dict
+      "GOOGLE_CALLBACK_URL" (printf "%s/api/external-auth/google/callback" $origin)
+      "GOOGLE_ALLOWED_WEB_REDIRECT_URIS" $origin
+      "PASSKEY_RP_ID" $hostname
+      "PASSKEY_ALLOWED_ORIGINS" $origin
+      "WEB_APP_ORIGIN" $origin }}
 data:
   NODE_ENV: production
-  {{- range $key, $value := .Values.config }}
+  {{- range $key, $value := merge (deepCopy .Values.config) $derived }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}
