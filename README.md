@@ -71,8 +71,25 @@ change or add a hostname, point DNS at the VPS, then edit and commit:
 1. `routing.hostname` in `environments/development/<app>/values.yaml`. For
    Cortex, the Google callback, passkey and origin URLs are derived from it;
    update the Google OAuth client's allowed URLs to match.
-2. The matching listener `hostname` in `platform/config/gateway.yaml`.
+2. The matching listener `hostname` in `environments/development/platform/gateway.yaml`.
    cert-manager issues the certificate for it automatically.
+
+## Environments
+
+Each environment is one server with its own Argo CD. Shared building blocks
+are reused by every environment; everything environment-specific lives in
+folders named after it:
+
+| Shared | Per environment `<env>` |
+| --- | --- |
+| `ansible/roles/`, `charts/`, `platform/config/` (base) | `ansible/inventories/<env>/` (server, Vault) |
+| `bootstrap/` (templated with `environment_name`) | `clusters/<env>/` (the list of Argo CD apps) |
+| | `environments/<env>/` (app values, Gateway, Image Updater) |
+
+Today there is one environment, `development`, which also serves the live
+sites. To add one, copy those three folders to the new name, change the paths,
+hostnames and server inside them, then run `make bootstrap ENV=<env>`.
+`scripts/validate.sh` checks every environment automatically.
 
 Additional guides: [database operations](docs/database.md),
 [GitHub setup](docs/github.md), [rollback](docs/rollback.md), and the

@@ -180,7 +180,7 @@ traffic, and why a process can be Running while a Pod is not Ready.
 ### Study here
 
 - `platform/config/traefik.yaml`
-- `platform/config/gateway.yaml`
+- `environments/development/platform/gateway.yaml`
 - `platform/config/cluster-issuer.yaml`
 - `charts/cortex/templates/routing.yaml`
 - `charts/podolog/templates/resources.yaml`
@@ -280,7 +280,7 @@ and know when a hard refresh or a new Git commit is appropriate.
 
 ### Study here
 
-- `platform/image-updater/image-updater.yaml`
+- `environments/development/image-updater/image-updater.yaml`
 - `clusters/development/platform/image-updater.yaml`
 - `clusters/development/platform/image-updater-config.yaml`
 - `environments/development/*/release.yaml`
