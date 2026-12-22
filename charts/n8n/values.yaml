@@ -23,4 +23,5 @@ postgres:
 routing:
   gatewayName: public
   gatewayNamespace: gateway-system
-  hostname: n8n.podolog-warsaw.pl
+  # Required; set per environment in environments/<env>/n8n/values.yaml.
+  hostname: ""

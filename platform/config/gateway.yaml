@@ -3,6 +3,10 @@ kind: Gateway
 metadata:
   name: public
   namespace: gateway-system
+  annotations:
+    # cert-manager creates one Certificate per TLS Secret referenced below,
+    # named after that Secret, covering every listener hostname that uses it.
+    cert-manager.io/cluster-issuer: letsencrypt-production
 spec:
   gatewayClassName: traefik
   listeners:

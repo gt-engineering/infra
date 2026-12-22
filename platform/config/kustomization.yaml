@@ -4,5 +4,5 @@ resources:
   - namespaces.yaml
   - traefik.yaml
   - gateway.yaml
-  - certificates.yaml
+  - cluster-issuer.yaml
   - webhooks.yaml

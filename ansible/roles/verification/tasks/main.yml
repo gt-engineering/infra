@@ -15,14 +15,16 @@
     - kubectl -n gateway-system wait --for=condition=Programmed gateway/public --timeout=10m
   changed_when: false
 
+# cert-manager creates these from the public Gateway and names each
+# Certificate after the TLS Secret its listeners reference.
 - name: Wait for public certificates issued by cert-manager
   ansible.builtin.command: >-
     kubectl -n gateway-system wait --for=condition=Ready certificate/{{ item }} --timeout=10m
   loop:
-    - podolog
-    - cortex
-    - webhooks
-    - n8n
+    - podolog-tls
+    - cortex-tls
+    - webhooks-tls
+    - n8n-tls
   changed_when: false
 
 - name: Verify Cortex readiness from the host without exposing it publicly
@@ -48,15 +50,18 @@
   changed_when: false
   failed_when: "'Encryption Status: Enabled' not in verification_encryption_status.stdout"
 
+# Hostnames are read from the GitOps values so Git stays their only source.
 - name: Validate public HTTPS endpoints
   ansible.builtin.uri:
-    url: "{{ item }}"
+    url: "https://{{ (lookup('ansible.builtin.file', verification_values_dir + '/' + item.app + '/values.yaml') | from_yaml).routing.hostname }}{{ item.path }}"
     method: GET
     status_code: 200
     validate_certs: true
   loop:
-    - "https://{{ podolog_hostname }}"
-    - "https://{{ cortex_hostname }}/api/health"
-    - "https://{{ n8n_hostname }}/healthz"
+    - {app: podolog, path: /}
+    - {app: cortex, path: /api/health}
+    - {app: n8n, path: /healthz}
+  vars:
+    verification_values_dir: "{{ playbook_dir }}/../../environments/{{ environment_name }}"
   delegate_to: localhost
   become: false

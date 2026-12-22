@@ -112,10 +112,10 @@ Review:
 ```text
 ansible/inventories/development/hosts.yml
 ansible/inventories/development/group_vars/all/main.yml
-platform/config/certificates.yaml
+platform/config/cluster-issuer.yaml
 ```
 
-The Let's Encrypt email must be identical in inventory and certificate
+The Let's Encrypt email must be identical in inventory and ClusterIssuer
 configuration. Confirm the hostnames, Git repository and pinned component
 versions before provisioning another environment.
 

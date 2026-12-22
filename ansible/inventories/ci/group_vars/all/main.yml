@@ -8,7 +8,6 @@ vault_image_updater_github_app_id: "12345"
 vault_image_updater_github_app_installation_id: "67890"
 vault_image_updater_github_app_private_key: CI_ONLY_PRIVATE_KEY
 cortex_postgres_user: cortex
-cortex_postgres_database: cortex_auth
 vault_cortex_postgres_password: ci
 vault_cortex_database_url: postgresql://cortex:ci@cortex-postgres-rw:5432/cortex_auth?schema=public
 vault_auth_access_token_secret: CI_ONLY

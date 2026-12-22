@@ -24,18 +24,18 @@
         name: cortex-runtime
         namespace: cortex
       type: Opaque
-      stringData: >-
-        {{ cortex_runtime_public | combine({
-          'POSTGRES_USER': cortex_postgres_user,
-          'POSTGRES_PASSWORD': vault_cortex_postgres_password,
-          'POSTGRES_DB': cortex_postgres_database,
-          'DATABASE_URL': vault_cortex_database_url,
-          'AUTH_ACCESS_TOKEN_SECRET': vault_auth_access_token_secret,
-          'AUTH_REFRESH_TOKEN_SECRET': vault_auth_refresh_token_secret,
-          'AUTH_EXTERNAL_AUTH_STATE_SECRET': vault_auth_external_state_secret,
-          'GOOGLE_CLIENT_ID': vault_google_client_id,
-          'GOOGLE_CLIENT_SECRET': vault_google_client_secret
-        }) }}
+      # Only secret values belong here. Non-secret runtime configuration lives
+      # in Git (charts/cortex) as the cortex-config ConfigMap; keys in this
+      # Secret override it, so never duplicate a key in both places. Cortex
+      # reads only DATABASE_URL; the POSTGRES_* variables exist solely for the
+      # local Docker Compose database and are not needed in the cluster.
+      stringData:
+        DATABASE_URL: "{{ vault_cortex_database_url }}"
+        AUTH_ACCESS_TOKEN_SECRET: "{{ vault_auth_access_token_secret }}"
+        AUTH_REFRESH_TOKEN_SECRET: "{{ vault_auth_refresh_token_secret }}"
+        AUTH_EXTERNAL_AUTH_STATE_SECRET: "{{ vault_auth_external_state_secret }}"
+        GOOGLE_CLIENT_ID: "{{ vault_google_client_id }}"
+        GOOGLE_CLIENT_SECRET: "{{ vault_google_client_secret }}"
   no_log: true
 
 - name: Build CloudNativePG application credentials Secret in memory
@@ -122,6 +122,37 @@
     'configured' in kubernetes_secrets_cortex_apply.stdout
   no_log: true
 
+# kubectl apply never deletes keys that were removed from stringData, so a key
+# dropped from the manifest above would keep overriding the ConfigMap.
+- name: Read the keys currently stored in the Cortex runtime Secret
+  ansible.builtin.command: >-
+    kubectl -n cortex get secret cortex-runtime -o jsonpath={.data}
+  register: kubernetes_secrets_cortex_live
+  changed_when: false
+  no_log: true
+
+- name: Remove Cortex runtime Secret keys that are no longer managed
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - -n
+      - cortex
+      - patch
+      - secret
+      - cortex-runtime
+      - --type=json
+      - -p
+      - >-
+        [{% for key in kubernetes_secrets_cortex_stale_keys %}{"op": "remove", "path": "/data/{{ key }}"}{{ "," if not loop.last }}{% endfor %}]
+  vars:
+    kubernetes_secrets_cortex_stale_keys: >-
+      {{ (kubernetes_secrets_cortex_live.stdout | from_json).keys()
+         | difference(kubernetes_secrets_cortex_manifest.stringData.keys()) }}
+  when: kubernetes_secrets_cortex_stale_keys | length > 0
+  register: kubernetes_secrets_cortex_prune
+  changed_when: true
+  no_log: true
+
 - name: Stream CloudNativePG application credentials directly to Kubernetes
   ansible.builtin.command: kubectl apply -f -
   args:
@@ -182,7 +213,7 @@
 
 - name: Restart existing Cortex workloads after secret rotation  # noqa no-handler
   ansible.builtin.command: kubectl -n cortex rollout restart deployment/cortex-auth-api
-  when: kubernetes_secrets_cortex_apply.changed
+  when: kubernetes_secrets_cortex_apply.changed or kubernetes_secrets_cortex_prune.changed
   register: kubernetes_secrets_restart
   changed_when: kubernetes_secrets_restart.rc == 0
   failed_when: kubernetes_secrets_restart.rc not in [0, 1]
