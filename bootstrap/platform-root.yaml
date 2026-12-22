@@ -1,3 +1,4 @@
+# Ansible template: environment_name comes from the target inventory.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -8,7 +9,7 @@ spec:
   source:
     repoURL: git@github.com:gt-engineering/infra.git
     targetRevision: main
-    path: clusters/development/platform
+    path: clusters/{{ environment_name }}/platform
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

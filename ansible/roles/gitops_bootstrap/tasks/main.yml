@@ -2,7 +2,7 @@
 - name: Apply the platform root Application
   ansible.builtin.command: kubectl apply -f -
   args:
-    stdin: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../bootstrap/platform-root.yaml') }}"
+    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../../bootstrap/platform-root.yaml') }}"
   register: gitops_bootstrap_platform_root
   changed_when: "'created' in gitops_bootstrap_platform_root.stdout or 'configured' in gitops_bootstrap_platform_root.stdout"
 
@@ -69,7 +69,7 @@
 - name: Apply the workload root Application
   ansible.builtin.command: kubectl apply -f -
   args:
-    stdin: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../bootstrap/workloads-root.yaml') }}"
+    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../../bootstrap/workloads-root.yaml') }}"
   register: gitops_bootstrap_workloads_root
   changed_when: >-
     'created' in gitops_bootstrap_workloads_root.stdout or

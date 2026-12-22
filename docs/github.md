@@ -102,7 +102,7 @@ Kubernetes rolls out the selected digest
 The current writer policy is defined in:
 
 ```text
-platform/image-updater/image-updater.yaml
+environments/development/image-updater/image-updater.yaml
 ```
 
 The committed release state is stored in:

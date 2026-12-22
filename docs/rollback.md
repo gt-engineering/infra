@@ -3,7 +3,7 @@
 ## Pause automated image selection
 
 Before rejecting or reverting a digest, temporarily remove the affected image
-rule from `platform/image-updater/image-updater.yaml` and commit that change. Wait
+rule from `environments/development/image-updater/image-updater.yaml` and commit that change. Wait
 until the `image-updater-config` Argo Application is `Synced`. Otherwise Image
 Updater can immediately write the current bad `main` digest back into Git.
 

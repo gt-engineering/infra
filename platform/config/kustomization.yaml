@@ -1,8 +1,9 @@
+# Shared platform base: identical on every environment. Anything that names a
+# hostname or an environment path belongs in environments/<env>/platform/,
+# which includes this base.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespaces.yaml
   - traefik.yaml
-  - gateway.yaml
   - cluster-issuer.yaml
-  - webhooks.yaml
