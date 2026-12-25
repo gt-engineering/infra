@@ -10,11 +10,13 @@ INVENTORY := $(ANSIBLE_DIR)/inventories/$(ENV)/hosts.yml
 VAULT_FILE := $(ANSIBLE_DIR)/inventories/$(ENV)/group_vars/all/vault.yml
 
 .PHONY: ansible-setup argocd-password-hash vault-create vault-edit ansible-check bootstrap argocd-tunnel lens-tunnel \
-	cluster-init cluster-plan cluster-apply kubeconfig
+	cluster-init cluster-plan cluster-apply kubeconfig \
+	argocd-init argocd-plan argocd-apply argocd-deploy-key argocd-ui
 
 # OVHcloud production cluster (Terraform). Credentials come from KeePass via
 # scripts/with-ovh-credentials.sh, or from the environment in CI.
 TF_CLUSTER := terraform -chdir=terraform/ovh/cluster
+TF_ARGOCD := terraform -chdir=terraform/ovh/argocd
 WITH_OVH := ./scripts/with-ovh-credentials.sh
 KUBECONFIG_PRODUCTION ?= $(HOME)/.kube/gtlab-production.yaml
 
@@ -65,3 +67,22 @@ kubeconfig:
 	mkdir -p $(dir $(KUBECONFIG_PRODUCTION))
 	umask 077 && $(WITH_OVH) $(TF_CLUSTER) output -raw kubeconfig > $(KUBECONFIG_PRODUCTION)
 	@echo "Wrote $(KUBECONFIG_PRODUCTION). Use: export KUBECONFIG=$(KUBECONFIG_PRODUCTION)"
+
+argocd-init:
+	$(WITH_OVH) $(TF_ARGOCD) init
+
+argocd-plan:
+	$(WITH_OVH) $(TF_ARGOCD) plan -out=tfplan
+
+argocd-apply:
+	$(WITH_OVH) $(TF_ARGOCD) apply tfplan
+	rm -f terraform/ovh/argocd/tfplan
+
+# Public half of Argo CD's read-only GitHub deploy key.
+argocd-deploy-key:
+	@$(WITH_OVH) $(TF_ARGOCD) output -raw deploy_key_public
+
+# Argo CD UI of the OVH cluster on http://localhost:8081 (Ctrl-C to stop).
+argocd-ui:
+	@echo "User: admin  Password: $$(KUBECONFIG=$(KUBECONFIG_PRODUCTION) kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
+	KUBECONFIG=$(KUBECONFIG_PRODUCTION) kubectl -n argocd port-forward svc/argocd-server 8081:80
