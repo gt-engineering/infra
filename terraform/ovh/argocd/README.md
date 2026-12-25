@@ -17,5 +17,5 @@ make argocd-ui           # http://localhost:8081, user admin
 ```
 
 Terraform creates the repository deploy key and keeps its private half in
-the state (`gtlab-tfstate-49b14591`, private). It is an accepted bootstrap
+the state (`gtlab-tfstate`, private). It is an accepted bootstrap
 secret; no app secret passes through Terraform.
