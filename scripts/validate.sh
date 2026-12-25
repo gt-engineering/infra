@@ -24,6 +24,12 @@ helm template argocd-image-updater argocd-image-updater \
 for cluster_dir in clusters/*/; do
   env=$(basename "$cluster_dir")
   values=environments/$env
+  kubectl kustomize "$cluster_dir" > "$tmp_dir/$env-root-apps.yaml"
+  # A new environment starts with only its root (clusters/<env>/); its
+  # platform, workloads and values are checked once they exist.
+  if [ ! -d "$values" ]; then
+    continue
+  fi
   helm template cortex charts/cortex --namespace cortex \
     -f "$values/cortex/values.yaml" \
     -f "$values/cortex/release.yaml" > "$tmp_dir/$env-cortex.yaml"
@@ -34,7 +40,6 @@ for cluster_dir in clusters/*/; do
     -f "$values/n8n/values.yaml" > "$tmp_dir/$env-n8n.yaml"
   kubectl kustomize "$values/platform" > "$tmp_dir/$env-platform.yaml"
   kubectl kustomize "$values/image-updater" > "$tmp_dir/$env-image-updater-config.yaml"
-  kubectl kustomize "$cluster_dir" > "$tmp_dir/$env-root-apps.yaml"
   kubectl kustomize "$cluster_dir/platform" > "$tmp_dir/$env-platform-apps.yaml"
   kubectl kustomize "$cluster_dir/workloads" > "$tmp_dir/$env-workload-apps.yaml"
 

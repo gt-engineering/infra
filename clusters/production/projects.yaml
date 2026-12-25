@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+spec:
+  description: Cluster-level controllers and shared routing
+  sourceRepos:
+    - git@github.com:gt-engineering/infra.git
+    - https://charts.jetstack.io
+    - https://cloudnative-pg.github.io/charts
+    - https://argoproj.github.io/argo-helm
+    - https://github.com/kubernetes-sigs/gateway-api.git
+  destinations:
+    - namespace: '*'
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+spec:
+  description: Cortex, Podolog and n8n workloads
+  sourceRepos:
+    - git@github.com:gt-engineering/infra.git
+  destinations:
+    - namespace: cortex
+      server: https://kubernetes.default.svc
+    - namespace: podolog
+      server: https://kubernetes.default.svc
+    - namespace: n8n
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
