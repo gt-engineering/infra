@@ -11,7 +11,7 @@ terraform {
   # State lives in OVH Object Storage (S3-compatible). Credentials come from
   # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, never from this file.
   backend "s3" {
-    bucket = "gtlab-tfstate-49b14591"
+    bucket = "gtlab-tfstate"
     key    = "production/cluster.tfstate"
     region = "waw"
 
