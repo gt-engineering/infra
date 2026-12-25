@@ -71,10 +71,11 @@ running. The other controllers run in or around the cluster continuously.
 Open these files without changing them:
 
 1. `ansible/playbooks/bootstrap.yml` — the ordered bootstrap entry point.
-2. `ansible/roles/gitops_bootstrap/tasks/main.yml` — creates the initial Argo
-   Applications and waits for reconciliation.
-3. `bootstrap/platform-root.yaml` — declares the platform root Application.
-4. `bootstrap/workloads-root.yaml` — declares the workload root Application.
+2. `ansible/roles/gitops_bootstrap/tasks/main.yml` — applies the one root
+   Application and waits until every Application is Synced and Healthy.
+3. `bootstrap/root.yaml` — declares `cluster-root`, which owns `clusters/development/`.
+4. `clusters/development/kustomization.yaml` — lists `platform-root` and
+   `workloads-root`, started in that order by sync waves.
 5. `clusters/development/workloads/cortex.yaml` — declares the Cortex Argo
    Application.
 

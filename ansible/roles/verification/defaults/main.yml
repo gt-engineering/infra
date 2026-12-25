@@ -1,0 +1,4 @@
+---
+# Certificates and public URLs need DNS to point at this cluster. Set this to
+# false for a new cluster that is not live yet (before the DNS cutover).
+verification_public_checks: true

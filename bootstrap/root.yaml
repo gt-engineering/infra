@@ -1,15 +1,17 @@
 # Ansible template: environment_name comes from the target inventory.
+# The only Application Ansible applies. It owns clusters/<env>/, whose
+# platform-root and workloads-root own everything else, in order.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: workloads-root
+  name: cluster-root
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: git@github.com:gt-engineering/infra.git
     targetRevision: main
-    path: clusters/{{ environment_name }}/workloads
+    path: clusters/{{ environment_name }}
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

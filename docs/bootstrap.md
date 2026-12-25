@@ -169,6 +169,13 @@ several minutes. The playbook is idempotent: after correcting a reported
 problem, run it again. Its Argo recovery step restarts only Applications whose
 previous sync operation failed and whose desired state remains OutOfSync.
 
+Ansible applies a single Application, `cluster-root` (`bootstrap/root.yaml`),
+which owns `clusters/<env>/`. Argo CD does the ordering itself: `platform-root`
+(sync wave 0) must be Healthy before `workloads-root` (wave 1) starts, and the
+platform Applications start in waves (see
+`clusters/<env>/platform/kustomization.yaml`). Ansible then waits until every
+Application is Synced and Healthy.
+
 ## 9. Verify the result
 
 With the local cluster tunnel running, verify:

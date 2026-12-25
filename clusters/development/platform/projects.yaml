@@ -3,6 +3,8 @@ kind: AppProject
 metadata:
   name: platform
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
 spec:
   description: Cluster-level controllers and shared routing
   sourceRepos:
@@ -26,6 +28,8 @@ kind: AppProject
 metadata:
   name: workloads
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
 spec:
   description: Cortex, Podolog and n8n workloads
   sourceRepos:
