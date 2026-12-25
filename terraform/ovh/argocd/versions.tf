@@ -6,10 +6,6 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 3.0"
     }
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.0"
-    }
   }
 
   # Same bucket as the cluster stack, separate state file.

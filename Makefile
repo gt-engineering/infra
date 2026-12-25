@@ -11,7 +11,7 @@ VAULT_FILE := $(ANSIBLE_DIR)/inventories/$(ENV)/group_vars/all/vault.yml
 
 .PHONY: ansible-setup argocd-password-hash vault-create vault-edit ansible-check bootstrap argocd-tunnel lens-tunnel \
 	cluster-init cluster-plan cluster-apply kubeconfig \
-	argocd-init argocd-plan argocd-apply argocd-deploy-key argocd-ui
+	argocd-init argocd-plan argocd-apply argocd-ui
 
 # OVHcloud production cluster (Terraform). Credentials come from KeePass via
 # scripts/with-ovh-credentials.sh, or from the environment in CI.
@@ -77,10 +77,6 @@ argocd-plan:
 argocd-apply:
 	$(WITH_OVH) $(TF_ARGOCD) apply tfplan
 	rm -f terraform/ovh/argocd/tfplan
-
-# Public half of Argo CD's read-only GitHub deploy key.
-argocd-deploy-key:
-	@$(WITH_OVH) $(TF_ARGOCD) output -raw deploy_key_public
 
 # Argo CD UI of the OVH cluster on http://localhost:8081 (Ctrl-C to stop).
 argocd-ui:
