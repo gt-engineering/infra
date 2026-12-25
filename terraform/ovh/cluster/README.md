@@ -1,7 +1,7 @@
 # OVHcloud production cluster
 
 Terraform for the OVHcloud Managed Kubernetes cluster (`gtlab` project,
-WAW1): the cluster and its node pool. State is in the `gtlab-tfstate`
+WAW1): the cluster and its node pool. State is in the `gtlab-tfstate-49b14591`
 bucket (OVH Object Storage, S3 backend).
 
 Run from the repository root:
