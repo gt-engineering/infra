@@ -1,10 +1,3 @@
-# Read-only deploy key for the private infra repository. Terraform keeps the
-# private half in its state (an accepted bootstrap secret); add the public
-# half to GitHub: `make argocd-deploy-key`.
-resource "tls_private_key" "repository" {
-  algorithm = "ED25519"
-}
-
 resource "helm_release" "argocd" {
   name             = "argocd"
   namespace        = "argocd"
@@ -19,11 +12,16 @@ resource "helm_release" "argocd" {
     file("${path.module}/../../../bootstrap/argocd/values.yaml"),
     yamlencode({
       configs = {
+        # Argo CD reads the repo as a read-only GitHub App: the app's private
+        # key only mints 1-hour tokens. App ID and installation ID are not
+        # secret; the key comes from KeePass at run time (TF_VAR_...).
         repositories = {
           infra = {
-            type          = "git"
-            url           = var.repository_url
-            sshPrivateKey = tls_private_key.repository.private_key_openssh
+            type                    = "git"
+            url                     = var.repository_url
+            githubAppID             = var.github_app_id
+            githubAppInstallationID = var.github_app_installation_id
+            githubAppPrivateKey     = base64decode(var.github_app_private_key_base64)
           }
         }
       }

@@ -6,15 +6,11 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 3.0"
     }
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.0"
-    }
   }
 
   # Same bucket as the cluster stack, separate state file.
   backend "s3" {
-    bucket = "gtlab-tfstate-49b14591"
+    bucket = "gtlab-tfstate"
     key    = "production/argocd.tfstate"
     region = "waw"
 
@@ -35,7 +31,7 @@ terraform {
 data "terraform_remote_state" "cluster" {
   backend = "s3"
   config = {
-    bucket = "gtlab-tfstate-49b14591"
+    bucket = "gtlab-tfstate"
     key    = "production/cluster.tfstate"
     region = "waw"
 

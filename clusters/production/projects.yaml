@@ -8,7 +8,7 @@ metadata:
 spec:
   description: Cluster-level controllers and shared routing
   sourceRepos:
-    - git@github.com:gt-engineering/infra.git
+    - https://github.com/gt-engineering/infra.git
     - https://charts.jetstack.io
     - https://cloudnative-pg.github.io/charts
     - https://argoproj.github.io/argo-helm
@@ -33,7 +33,7 @@ metadata:
 spec:
   description: Cortex, Podolog and n8n workloads
   sourceRepos:
-    - git@github.com:gt-engineering/infra.git
+    - https://github.com/gt-engineering/infra.git
   destinations:
     - namespace: cortex
       server: https://kubernetes.default.svc

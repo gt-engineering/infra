@@ -12,10 +12,12 @@ kubeconfig from that stack's state.
 make argocd-init
 make argocd-plan
 make argocd-apply
-make argocd-deploy-key   # add it to GitHub: Settings → Deploy keys, read-only
 make argocd-ui           # http://localhost:8081, user admin
 ```
 
-Terraform creates the repository deploy key and keeps its private half in
-the state (`gtlab-tfstate-49b14591`, private). It is an accepted bootstrap
-secret; no app secret passes through Terraform.
+Argo CD reads the repository through a read-only GitHub App (Contents:
+Read, installed only on `infra`). Its App ID and installation ID are in
+`terraform.tfvars`; its private key is the KeePass entry
+`TF_VAR_github_app_private_key_base64` (the .pem, base64 on one line). The
+key ends up in the Terraform state and in the `argocd-repo-infra` Secret,
+both accepted bootstrap secrets; it can only mint 1-hour, read-only tokens.
