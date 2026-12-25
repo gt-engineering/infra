@@ -9,7 +9,14 @@ ENV ?= development
 INVENTORY := $(ANSIBLE_DIR)/inventories/$(ENV)/hosts.yml
 VAULT_FILE := $(ANSIBLE_DIR)/inventories/$(ENV)/group_vars/all/vault.yml
 
-.PHONY: ansible-setup argocd-password-hash vault-create vault-edit ansible-check bootstrap argocd-tunnel lens-tunnel
+.PHONY: ansible-setup argocd-password-hash vault-create vault-edit ansible-check bootstrap argocd-tunnel lens-tunnel \
+	cluster-init cluster-plan cluster-apply kubeconfig
+
+# OVHcloud production cluster (Terraform). Credentials come from KeePass via
+# scripts/with-ovh-credentials.sh, or from the environment in CI.
+TF_CLUSTER := terraform -chdir=terraform/ovh/cluster
+WITH_OVH := ./scripts/with-ovh-credentials.sh
+KUBECONFIG_PRODUCTION ?= $(HOME)/.kube/gtlab-production.yaml
 
 ansible-setup:
 	python3 -m venv $(VENV)
@@ -43,3 +50,18 @@ argocd-tunnel:
 
 lens-tunnel:
 	./scripts/lens-tunnel.sh
+
+cluster-init:
+	$(WITH_OVH) $(TF_CLUSTER) init
+
+cluster-plan:
+	$(WITH_OVH) $(TF_CLUSTER) plan -out=tfplan
+
+cluster-apply:
+	$(WITH_OVH) $(TF_CLUSTER) apply tfplan
+	rm -f terraform/ovh/cluster/tfplan
+
+kubeconfig:
+	mkdir -p $(dir $(KUBECONFIG_PRODUCTION))
+	umask 077 && $(WITH_OVH) $(TF_CLUSTER) output -raw kubeconfig > $(KUBECONFIG_PRODUCTION)
+	@echo "Wrote $(KUBECONFIG_PRODUCTION). Use: export KUBECONFIG=$(KUBECONFIG_PRODUCTION)"

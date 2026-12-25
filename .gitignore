@@ -10,3 +10,9 @@ ansible/.ansible-tmp/
 ansible/.ansible-home/
 ansible/.cache/
 ansible/.tools/
+# Terraform: keep .terraform.lock.hcl, ignore the rest
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+crash.log
