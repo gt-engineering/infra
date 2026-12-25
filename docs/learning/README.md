@@ -77,12 +77,13 @@ Start with:
 
 - `ansible/playbooks/bootstrap.yml`
 - `ansible/roles/gitops_bootstrap/tasks/main.yml`
-- `bootstrap/platform-root.yaml`
-- `bootstrap/workloads-root.yaml`
+- `bootstrap/root.yaml`
+- `clusters/development/kustomization.yaml`
 
 ### Exercise
 
-In Argo CD, open `platform-root`, `workloads-root`, `cortex` and `podolog`.
+In Argo CD, open `cluster-root`, `platform-root`, `workloads-root`, `cortex`
+and `podolog`.
 Identify which Git file defines each Application and which namespace receives
 its resources. In Lens, find one of the same resources in the live cluster.
 

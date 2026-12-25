@@ -34,6 +34,7 @@ for cluster_dir in clusters/*/; do
     -f "$values/n8n/values.yaml" > "$tmp_dir/$env-n8n.yaml"
   kubectl kustomize "$values/platform" > "$tmp_dir/$env-platform.yaml"
   kubectl kustomize "$values/image-updater" > "$tmp_dir/$env-image-updater-config.yaml"
+  kubectl kustomize "$cluster_dir" > "$tmp_dir/$env-root-apps.yaml"
   kubectl kustomize "$cluster_dir/platform" > "$tmp_dir/$env-platform-apps.yaml"
   kubectl kustomize "$cluster_dir/workloads" > "$tmp_dir/$env-workload-apps.yaml"
 

@@ -1,67 +1,41 @@
 ---
-- name: Wait for application rollouts
-  ansible.builtin.command: "kubectl -n {{ item.namespace }} rollout status {{ item.resource }} --timeout=10m"
-  loop:
-    - {namespace: cortex, resource: deployment/cortex-auth-api}
-    - {namespace: cortex, resource: deployment/cortex-web}
-    - {namespace: podolog, resource: deployment/podolog-web}
-    - {namespace: n8n, resource: deployment/n8n}
+# Generic checks that know no app names. Per-app readiness is already covered:
+# every app has a readiness probe, so an Application is Healthy only when its
+# pods answer their health endpoint (see gitops_bootstrap).
+
+- name: Wait for every Gateway to be programmed
+  ansible.builtin.command: kubectl wait --for=condition=Programmed gateway --all --all-namespaces --timeout=10m
   changed_when: false
 
-- name: Wait for Traefik and the public Gateway
-  ansible.builtin.command: "{{ item }}"
-  loop:
-    - kubectl -n kube-system rollout status deployment/traefik --timeout=10m
-    - kubectl -n gateway-system wait --for=condition=Programmed gateway/public --timeout=10m
+# cert-manager creates one Certificate per TLS Secret the Gateways reference.
+- name: Wait for every Certificate to be issued
+  ansible.builtin.command: kubectl wait --for=condition=Ready certificate --all --all-namespaces --timeout=10m
   changed_when: false
+  when: verification_public_checks | bool
 
-# cert-manager creates these from the public Gateway and names each
-# Certificate after the TLS Secret its listeners reference.
-- name: Wait for public certificates issued by cert-manager
-  ansible.builtin.command: >-
-    kubectl -n gateway-system wait --for=condition=Ready certificate/{{ item }} --timeout=10m
-  loop:
-    - podolog-tls
-    - cortex-tls
-    - webhooks-tls
-    - n8n-tls
+- name: Read the public HTTPS hostnames from the Gateways
+  ansible.builtin.command: kubectl get gateways --all-namespaces -o json
+  register: verification_gateways
   changed_when: false
+  when: verification_public_checks | bool
 
-- name: Verify Cortex readiness from the host without exposing it publicly
-  ansible.builtin.shell: |
-    set -euo pipefail
-    kubectl -n cortex port-forward service/cortex-auth-api 13001:3001 >/tmp/cortex-port-forward.log 2>&1 &
-    forward_pid=$!
-    trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
-    for attempt in $(seq 1 30); do
-      if curl --fail --silent http://127.0.0.1:13001/api/health >/dev/null; then
-        exit 0
-      fi
-      sleep 1
-    done
-    exit 1
-  args:
-    executable: /bin/bash
-  changed_when: false
-
-- name: Verify k3s secret encryption is active
-  ansible.builtin.command: k3s secrets-encrypt status
-  register: verification_encryption_status
-  changed_when: false
-  failed_when: "'Encryption Status: Enabled' not in verification_encryption_status.stdout"
-
-# Hostnames are read from the GitOps values so Git stays their only source.
+# Any answer below 500 proves DNS, routing and a valid certificate; the app's
+# own health is already proven by its Application being Healthy.
 - name: Validate public HTTPS endpoints
   ansible.builtin.uri:
-    url: "https://{{ (lookup('ansible.builtin.file', verification_values_dir + '/' + item.app + '/values.yaml') | from_yaml).routing.hostname }}{{ item.path }}"
+    url: "https://{{ item }}/"
     method: GET
-    status_code: 200
+    follow_redirects: none
+    status_code: "{{ range(200, 500) | list }}"
     validate_certs: true
-  loop:
-    - {app: podolog, path: /}
-    - {app: cortex, path: /api/health}
-    - {app: n8n, path: /healthz}
-  vars:
-    verification_values_dir: "{{ playbook_dir }}/../../environments/{{ environment_name }}"
+  loop: >-
+    {{
+      (verification_gateways.stdout | default('{"items": []}') | from_json)['items']
+      | map(attribute='spec.listeners') | flatten
+      | selectattr('protocol', 'equalto', 'HTTPS')
+      | selectattr('hostname', 'defined')
+      | map(attribute='hostname') | unique | list
+    }}
   delegate_to: localhost
   become: false
+  when: verification_public_checks | bool

@@ -1,106 +1,36 @@
 ---
-- name: Apply the platform root Application
+# Argo CD owns ordering and health: sync waves plus the Application health
+# check in bootstrap/argocd/values.yaml. Ansible applies one root and waits.
+- name: Apply the cluster root Application
   ansible.builtin.command: kubectl apply -f -
   args:
-    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../../bootstrap/platform-root.yaml') }}"
-  register: gitops_bootstrap_platform_root
-  changed_when: "'created' in gitops_bootstrap_platform_root.stdout or 'configured' in gitops_bootstrap_platform_root.stdout"
+    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../../bootstrap/root.yaml') }}"
+  register: gitops_bootstrap_root
+  changed_when: "'created' in gitops_bootstrap_root.stdout or 'configured' in gitops_bootstrap_root.stdout"
 
-- name: Recover failed platform Applications on a resumed bootstrap
+- name: Recover failed Argo CD sync operations on a resumed bootstrap
   ansible.builtin.include_tasks: recover_applications.yml
-  vars:
-    gitops_bootstrap_applications:
-      - cloudnative-pg
-      - argocd-image-updater
-      - image-updater-config
-      - gateway-api
-      - cert-manager
-      - platform-config
-      - cortex-data
 
-- name: Wait for CloudNativePG Application to synchronize
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=jsonpath='{.status.sync.status}'=Synced
-    application/cloudnative-pg --timeout=10m
+# One line per Application: "<name> <sync status> <health status>".
+- name: Wait until every Argo CD Application is Synced and Healthy
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - -n
+      - argocd
+      - get
+      - applications
+      - -o
+      - jsonpath={range .items[*]}{.metadata.name} {.status.sync.status} {.status.health.status}{"\n"}{end}
+  register: gitops_bootstrap_applications
   changed_when: false
+  retries: "{{ gitops_bootstrap_wait_retries }}"
+  delay: 10
+  until: >-
+    gitops_bootstrap_applications.stdout_lines | length > 1 and
+    gitops_bootstrap_applications.stdout_lines
+    | reject('search', ' Synced Healthy$') | list | length == 0
 
-- name: Wait for CloudNativePG operator
-  ansible.builtin.command: kubectl -n cnpg-system rollout status deployment/cnpg-cloudnative-pg --timeout=10m
-  changed_when: false
-
-- name: Wait for Image Updater Application to synchronize
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=jsonpath='{.status.sync.status}'=Synced
-    application/argocd-image-updater --timeout=10m
-  changed_when: false
-
-- name: Wait for Image Updater controller
-  ansible.builtin.command: >-
-    kubectl -n argocd rollout status deployment/argocd-image-updater-controller --timeout=10m
-  changed_when: false
-
-- name: Wait for Image Updater configuration to synchronize
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=jsonpath='{.status.sync.status}'=Synced
-    application/image-updater-config --timeout=10m
-  changed_when: false
-
-- name: Wait for remaining platform Applications to synchronize
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=jsonpath='{.status.sync.status}'=Synced
-    application/{{ item }} --timeout=10m
-  loop:
-    - gateway-api
-    - cert-manager
-    - platform-config
-    - cortex-data
-  changed_when: false
-
-- name: Wait for CloudNativePG database readiness
-  ansible.builtin.command: >-
-    kubectl -n cortex wait --for=condition=Ready
-    cluster.postgresql.cnpg.io/cortex-postgres --timeout=10m
-  changed_when: false
-
-- name: Wait for ephemeral Redis
-  ansible.builtin.command: kubectl -n cortex rollout status deployment/cortex-redis --timeout=10m
-  changed_when: false
-
-- name: Apply the workload root Application
-  ansible.builtin.command: kubectl apply -f -
-  args:
-    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../../bootstrap/workloads-root.yaml') }}"
-  register: gitops_bootstrap_workloads_root
-  changed_when: >-
-    'created' in gitops_bootstrap_workloads_root.stdout or
-    'configured' in gitops_bootstrap_workloads_root.stdout
-
-- name: Recover failed workload Applications on a resumed bootstrap
-  ansible.builtin.include_tasks: recover_applications.yml
-  vars:
-    gitops_bootstrap_applications:
-      - cortex
-      - podolog
-      - n8n
-
-- name: Wait for workload Applications to synchronize
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=jsonpath='{.status.sync.status}'=Synced
-    application/{{ item }} --timeout=10m
-  loop:
-    - cortex
-    - podolog
-    - n8n
-  changed_when: false
-
-- name: Wait for n8n database readiness
-  ansible.builtin.command: >-
-    kubectl -n n8n wait --for=condition=Ready
-    cluster.postgresql.cnpg.io/n8n-postgres --timeout=10m
-  changed_when: false
-
-- name: Wait for application image policy readiness
-  ansible.builtin.command: >-
-    kubectl -n argocd wait --for=condition=Ready
-    imageupdater/application-images --timeout=10m
-  changed_when: false
+- name: Show the Applications Argo CD manages
+  ansible.builtin.debug:
+    var: gitops_bootstrap_applications.stdout_lines

@@ -1,0 +1,3 @@
+---
+# 10 seconds apart: 180 retries wait up to 30 minutes for a fresh cluster.
+gitops_bootstrap_wait_retries: 180

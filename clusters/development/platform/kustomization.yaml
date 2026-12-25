@@ -1,5 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+# Start-up order is set by sync waves on each file. Argo CD waits for a wave
+# to be Healthy before starting the next:
+#   -4 projects
+#   -3 controllers and CRDs: gateway-api, cert-manager, cloudnative-pg, image-updater
+#   -2 config that needs those CRDs: platform-config, image-updater-config
+#   -1 databases: cortex-data
 resources:
   - projects.yaml
   - image-updater.yaml
