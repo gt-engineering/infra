@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 3.0"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 3.0"
+    }
   }
 
   # Same bucket as the cluster stack, separate state file.
@@ -60,4 +64,11 @@ provider "helm" {
     client_certificate     = base64decode(local.kube_user["client-certificate-data"])
     client_key             = base64decode(local.kube_user["client-key-data"])
   }
+}
+
+provider "kubernetes" {
+  host                   = local.kube_cluster.server
+  cluster_ca_certificate = base64decode(local.kube_cluster["certificate-authority-data"])
+  client_certificate     = base64decode(local.kube_user["client-certificate-data"])
+  client_key             = base64decode(local.kube_user["client-key-data"])
 }

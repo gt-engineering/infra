@@ -8,25 +8,29 @@ resource "helm_release" "argocd" {
   wait             = true
   timeout          = 600
 
-  values = [
-    file("${path.module}/../../../bootstrap/argocd/values.yaml"),
-    yamlencode({
-      configs = {
-        # Argo CD reads the repo as a read-only GitHub App: the app's private
-        # key only mints 1-hour tokens. App ID and installation ID are not
-        # secret; the key comes from KeePass at run time (TF_VAR_...).
-        repositories = {
-          infra = {
-            type                    = "git"
-            url                     = var.repository_url
-            githubAppID             = var.github_app_id
-            githubAppInstallationID = var.github_app_installation_id
-            githubAppPrivateKey     = base64decode(var.github_app_private_key_base64)
-          }
-        }
-      }
-    }),
-  ]
+  values = [file("${path.module}/../../../bootstrap/argocd/values.yaml")]
+}
+
+# Argo CD reads the repo as a read-only GitHub App: the app's private key only
+# mints 1-hour tokens. A plain Secret (not Helm values) keeps the key out of
+# the Helm release record and out of `terraform plan` output. App ID and
+# installation ID are not secret; the key comes from KeePass (TF_VAR_...).
+resource "kubernetes_secret_v1" "repository" {
+  metadata {
+    name      = "argocd-repo-infra"
+    namespace = helm_release.argocd.namespace
+    labels = {
+      "argocd.argoproj.io/secret-type" = "repository"
+    }
+  }
+
+  data = {
+    type                    = "git"
+    url                     = var.repository_url
+    githubAppID             = var.github_app_id
+    githubAppInstallationID = var.github_app_installation_id
+    githubAppPrivateKey     = base64decode(var.github_app_private_key_base64)
+  }
 }
 
 # The one root Application: everything else comes from clusters/<env>/ in Git.
@@ -64,5 +68,5 @@ resource "helm_release" "root" {
     }
   })]
 
-  depends_on = [helm_release.argocd]
+  depends_on = [kubernetes_secret_v1.repository]
 }

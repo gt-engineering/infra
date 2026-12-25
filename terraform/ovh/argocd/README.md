@@ -19,5 +19,6 @@ Argo CD reads the repository through a read-only GitHub App (Contents:
 Read, installed only on `infra`). Its App ID and installation ID are in
 `terraform.tfvars`; its private key is the KeePass entry
 `TF_VAR_github_app_private_key_base64` (the .pem, base64 on one line). The
-key ends up in the Terraform state and in the `argocd-repo-infra` Secret,
+key ends up in the Terraform state and in the `argocd-repo-infra` Secret
+(created by Terraform directly, so it is not in the Helm release record),
 both accepted bootstrap secrets; it can only mint 1-hour, read-only tokens.
