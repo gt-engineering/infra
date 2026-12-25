@@ -52,7 +52,7 @@ fi
 count=0
 while IFS= read -r name; do
   [[ -z "$name" || "$name" == */ ]] && continue   # skip subgroups
-  if [[ ! "$name" =~ ^[A-Z_][A-Z0-9_]*$ ]]; then
+  if [[ ! "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
     echo "Skipping entry '$name': not a valid variable name" >&2
     continue
   fi
