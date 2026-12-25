@@ -10,12 +10,6 @@ terraform {
       source  = "hashicorp/kubernetes"
       version = "~> 3.0"
     }
-    # Only so Terraform can delete the old SSH deploy key that is still in
-    # the state (replaced by the GitHub App). Remove after that apply.
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.0"
-    }
   }
 
   # Same bucket as the cluster stack, separate state file.
