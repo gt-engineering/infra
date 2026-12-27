@@ -1,10 +1,5 @@
-variable "ovh_subsidiary" {
-  description = "OVH subsidiary of the account (the account is Polish)."
-  type        = string
-}
-
-variable "okms_region" {
-  description = "Region of the Secret Manager (OKMS) domain."
+variable "okms_id" {
+  description = "ID of the Secret Manager (OKMS) domain, activated by hand in the OVH console."
   type        = string
 }
 

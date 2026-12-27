@@ -1,9 +1,9 @@
-# The safe: an OVH Secret Manager (OKMS) domain. Secret values are typed in
-# the OVH console and never pass through Terraform.
-resource "ovh_okms" "this" {
-  ovh_subsidiary = var.ovh_subsidiary
-  region         = var.okms_region
-  display_name   = "gtlab-production"
+# The safe: an OVH Secret Manager (OKMS) domain in Warsaw. It is activated
+# once by hand in the OVH console (ordering it through the API needs a long
+# list of order/termination rights), and Terraform only looks it up. Secret
+# values are typed in the console and never pass through Terraform.
+data "ovh_okms_resource" "this" {
+  id = var.okms_id
 }
 
 # A dedicated, read-only identity for External Secrets Operator in the cluster.
@@ -24,7 +24,7 @@ resource "ovh_iam_policy" "reader" {
   name        = "eso-production-read-secrets"
   description = "Read secrets of the gtlab-production Secret Manager"
   identities  = [ovh_me_identity_user.reader.urn]
-  resources   = [ovh_okms.this.iam.urn]
+  resources   = [data.ovh_okms_resource.this.iam.urn]
   allow = [
     "okms:apikms:secret/get",
     "okms:apikms:secret/version/getData",

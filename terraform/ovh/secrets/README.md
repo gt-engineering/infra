@@ -1,12 +1,13 @@
 # Secrets for the OVHcloud production cluster
 
-Creates the OVH Secret Manager (OKMS domain `gtlab-production`, Warsaw) and
-a read-only IAM user, `eso-production`, for External Secrets Operator. The
+Uses the OVH Secret Manager (OKMS domain in Warsaw, activated once by hand
+in the OVH console; its ID is in `terraform.tfvars`) and creates a
+read-only IAM user, `eso-production`, for External Secrets Operator. The
 user's token goes straight into the Secret `external-secrets/ovh-okms-token`
 in the cluster.
 
 **Secret values are never in Terraform.** Type them in the OVH console
-(Secret Manager → `gtlab-production`), one secret per Kubernetes Secret,
+(Key and Secret Manager → the Warsaw domain), one secret per Kubernetes Secret,
 as JSON (`{"KEY": "value", ...}`). In Git, an `ExternalSecret` names the
 secret; External Secrets Operator copies it into the cluster.
 
