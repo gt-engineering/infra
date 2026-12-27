@@ -10,6 +10,7 @@ spec:
   sourceRepos:
     - https://github.com/gt-engineering/infra.git
     - https://charts.jetstack.io
+    - https://charts.external-secrets.io
     - https://cloudnative-pg.github.io/charts
     - https://argoproj.github.io/argo-helm
     - https://github.com/kubernetes-sigs/gateway-api.git

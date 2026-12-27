@@ -11,12 +11,14 @@ VAULT_FILE := $(ANSIBLE_DIR)/inventories/$(ENV)/group_vars/all/vault.yml
 
 .PHONY: ansible-setup argocd-password-hash vault-create vault-edit ansible-check bootstrap argocd-tunnel lens-tunnel \
 	cluster-init cluster-plan cluster-apply kubeconfig \
-	argocd-init argocd-plan argocd-apply argocd-ui
+	argocd-init argocd-plan argocd-apply argocd-ui \
+	secrets-init secrets-plan secrets-apply
 
 # OVHcloud production cluster (Terraform). Credentials come from KeePass via
 # scripts/with-ovh-credentials.sh, or from the environment in CI.
 TF_CLUSTER := terraform -chdir=terraform/ovh/cluster
 TF_ARGOCD := terraform -chdir=terraform/ovh/argocd
+TF_SECRETS := terraform -chdir=terraform/ovh/secrets
 WITH_OVH := ./scripts/with-ovh-credentials.sh
 KUBECONFIG_PRODUCTION ?= $(HOME)/.kube/gtlab-production.yaml
 
@@ -82,3 +84,14 @@ argocd-apply:
 argocd-ui:
 	@echo "User: admin  Password: $$(KUBECONFIG=$(KUBECONFIG_PRODUCTION) kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
 	KUBECONFIG=$(KUBECONFIG_PRODUCTION) kubectl -n argocd port-forward svc/argocd-server 8081:80
+
+secrets-init:
+	$(WITH_OVH) $(TF_SECRETS) init
+
+secrets-plan:
+	$(WITH_OVH) $(TF_SECRETS) plan -out=tfplan
+
+secrets-apply:
+	$(WITH_OVH) $(TF_SECRETS) apply tfplan
+	rm -f terraform/ovh/secrets/tfplan
+	$(WITH_OVH) $(TF_SECRETS) output
