@@ -1,0 +1,18 @@
+# Smoke test: OVH Secret Manager path `test` (JSON, e.g. {"message": "hello"})
+# becomes the Kubernetes Secret external-secrets/test. Delete this file once
+# real app secrets work.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: test
+  namespace: external-secrets
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: ovh-secret-manager
+  target:
+    name: test
+  dataFrom:
+    - extract:
+        key: test

@@ -1,7 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 # The root Application installed by Terraform (terraform/ovh/argocd) points
-# here. For now only the AppProjects; the platform and the apps follow in
-# later steps, the same way as clusters/development/.
+# here. Order (sync waves): AppProjects (-4) → External Secrets Operator (-3)
+# → its connection to OVH Secret Manager (-2). The rest of the platform and
+# the apps follow in later steps.
 resources:
   - projects.yaml
+  - external-secrets.yaml
+  - external-secrets-config.yaml

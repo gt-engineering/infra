@@ -26,8 +26,11 @@ for cluster_dir in clusters/*/; do
   values=environments/$env
   kubectl kustomize "$cluster_dir" > "$tmp_dir/$env-root-apps.yaml"
   # A new environment starts with only its root (clusters/<env>/); its
-  # platform, workloads and values are checked once they exist.
-  if [ ! -d "$values" ]; then
+  # apps, platform and workloads are checked once they exist.
+  if [ -d "$values/external-secrets" ]; then
+    kubectl kustomize "$values/external-secrets" > "$tmp_dir/$env-external-secrets.yaml"
+  fi
+  if [ ! -f "$values/cortex/values.yaml" ]; then
     continue
   fi
   helm template cortex charts/cortex --namespace cortex \
